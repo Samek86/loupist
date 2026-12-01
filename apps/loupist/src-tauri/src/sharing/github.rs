@@ -963,7 +963,31 @@ pub(super) mod token_store {
 
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    target_os = "linux"
+))]
+mod token_store {
+    use super::TokenStoreError;
+
+    fn account(environment: &str) -> String {
+        format!("{environment}:github-sharing")
+    }
+
+    pub(super) fn load(environment: &str) -> Result<Option<String>, TokenStoreError> {
+        crate::linux_secret::read(super::TOKEN_SERVICE, &account(environment))
+            .map_err(|_| TokenStoreError::Store)
+    }
+    pub(super) fn save(environment: &str, token: &str) -> bool {
+        crate::linux_secret::write(super::TOKEN_SERVICE, &account(environment), token).is_ok()
+    }
+    pub(super) fn delete(environment: &str) -> Result<(), TokenStoreError> {
+        crate::linux_secret::delete(super::TOKEN_SERVICE, &account(environment))
+            .map_err(|_| TokenStoreError::Store)
+    }
+}
+
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 mod token_store {
     use super::TokenStoreError;

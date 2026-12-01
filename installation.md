@@ -4,7 +4,7 @@
 
 **Install Loupist (Beta)**
 
-Loupist runs on macOS 13 or newer on Apple Silicon. Windows, Intel Macs and Linux are not supported.
+Published installers run on macOS 13 or newer on Apple Silicon. Windows, Intel Macs and Linux are not published release targets. A local Linux x86_64 build from source is described in [Linux desktop build](docs/dev/checks.md#linux-desktop-build).
 
 1. Download [Loupist-macOS-arm64.dmg](https://github.com/loupistai/loupist/releases/latest/download/Loupist-macOS-arm64.dmg).
 2. Open the file and drag Loupist to Applications.
@@ -51,7 +51,7 @@ xcrun stapler validate /Applications/Loupist.app
 
 **Loupist(베타) 설치**
 
-Loupist는 Apple Silicon Mac의 macOS 13 이상에서 동작합니다. Windows, Intel Mac, Linux는 지원하지 않습니다.
+배포되는 설치 파일은 Apple Silicon Mac의 macOS 13 이상에서 동작합니다. Windows, Intel Mac, Linux는 게시된 릴리스 대상이 아닙니다. Linux x86_64에서 소스로 빌드하는 방법은 [Linux desktop build](docs/dev/checks.md#linux-desktop-build)에 있습니다.
 
 1. [Loupist-macOS-arm64.dmg](https://github.com/loupistai/loupist/releases/latest/download/Loupist-macOS-arm64.dmg)를 내려받습니다.
 2. 파일을 열고 Loupist를 응용 프로그램 폴더로 끌어다 놓습니다.

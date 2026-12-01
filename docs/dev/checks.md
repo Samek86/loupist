@@ -215,10 +215,75 @@ signing. Linux native UI is opt-in CI:
 Cursor cloud sessions still run the affected native suites locally under Xvfb;
 removing the repeated GUI CI job does not remove Linux development support or
 claim macOS qualification. See the [CI placement and timing rationale](../ci-cd.md#ci).
-Linux is a development and test host, not a release target. The Linux GTK dependency advisory remains
+Linux is a development and test host. A local x86_64 desktop bundle is described in
+[Linux desktop build](#linux-desktop-build). Published installers remain Apple Silicon.
+The Linux GTK dependency advisory remains
 documented in [Dependency security review](dependencies.md#dependency-security-review).
 
-### Generated storage
+#### Linux desktop build
+
+A local Linux x86_64 build produces a `.deb` and an AppImage. It is for running
+the app on that machine. It is not a published, signed, or auto-updating release.
+macOS 13+ on Apple Silicon remains the release target: WKWebView, Keychain prompts,
+and release acceptance still have to be qualified there.
+
+On Debian or Ubuntu, install the desktop build packages once (the GTK and WebKit
+packages are the same ones the [source gate](#linux-cloud-development) uses):
+
+```sh
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+  build-essential curl pkg-config patchelf file \
+  libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+  librsvg2-dev libssl-dev libxdo-dev libdbus-1-dev \
+  procps lsof xvfb xdg-utils ca-certificates
+```
+
+`libdbus-1-dev` links the Secret Service client. A running desktop keyring
+(GNOME Keyring or another Secret Service provider) stores release-build connector
+secrets and GitHub sharing tokens. When that service does not answer, those
+secrets fall back to an AES-256-GCM file under
+`$XDG_DATA_HOME/loupist/secret-store` (default `~/.local/share/loupist/secret-store`),
+mode 0700. Debug builds keep those secrets in process memory, as on macOS.
+AI account sign-in, including SuperGrok, is stored by the bundled Pi runtime in
+the app's private data directory, not in the OS keyring.
+
+Install the pinned toolchains with `sh scripts/cloud-setup.sh` on a cloud VM, or
+the Node, Rust 1.97.1, and uv versions named in
+[Setup across development hosts](#setup-across-development-hosts). Then stage the
+runtimes the bundle embeds and build from the repository root:
+
+```sh
+sh apps/loupist/scripts/setup.sh
+LOUPIST_PI_ARCHIVE=/path/to/pi-linux-x64.tar.gz \
+  sh apps/loupist/scripts/stage-pi-linux-x64.sh
+sh apps/loupist/scripts/stage-openbb-linux-x64.sh
+python3 apps/loupist/scripts/stage-embed-assets.py
+python3 apps/loupist/scripts/stage_python_runtime.py --ensure
+npm --prefix apps/loupist run tauri -- build
+```
+
+`LOUPIST_PI_ARCHIVE` is optional; without it the Pi script downloads the pinned
+v1.5.2 `pi-linux-x64.tar.gz` and checks its checksum. OpenBB is frozen with
+PyInstaller from the lockfile installed by `uv sync --locked --python 3.12`.
+Install and run the `.deb` (it is under
+`apps/loupist/src-tauri/target/release/bundle/deb/`):
+
+```sh
+sudo apt-get install -y ./apps/loupist/src-tauri/target/release/bundle/deb/Loupist_*_amd64.deb
+loupist
+```
+
+The same command also writes an AppImage. linuxdeploy rewrites ELF files inside
+that image, including `loupist-pi` and the OpenBB sidecar, so the release Pi
+tree check rejects it. Use the `.deb` for the desktop app. An AppImage can
+still be started without FUSE with `APPIMAGE_EXTRACT_AND_RUN=1` for a launch
+check; account sign-in needs the unmodified `.deb` tree.
+
+Release builds keep their library in `~/.loupist/`. Deep links and the signed
+updater stay on macOS and Windows.
+
+## Generated storage
 
 Development Rust profiles use `debug = "line-tables-only"`; full variable/type
 debugging requires an explicit full-debug override. Share download caches, not mutable

@@ -37,6 +37,7 @@ Use [Architecture](architecture.md) for execution and credential boundaries.
 - [Development loop](dev/checks.md#development-loop)
 - [Work loops](dev/checks.md#work-loops)
 - [Setup across development hosts](dev/checks.md#setup-across-development-hosts)
+- [Linux desktop build](dev/checks.md#linux-desktop-build)
 - [Generated storage](dev/checks.md#generated-storage)
 - [Runtime staging and package checks](dev/checks.md#runtime-staging-and-package-checks)
 - [Shared window](dev/checks.md#shared-window)

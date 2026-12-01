@@ -46,7 +46,10 @@ connections keep their own connection records. Sharing displays the saved
 GitHub login. No key, token, fragment or hash of a secret goes in these
 records. An explicit read or verification updates the record from the saved
 item. Windows still checks older credentials only on request. Linux release
-builds have no native credential store. AI accounts use their own provider
+builds write connector secrets to the desktop Secret Service when it answers,
+and otherwise to an encrypted file under `$XDG_DATA_HOME/loupist/secret-store`.
+Presence search stays macOS-only, so Linux reads a saved item when it is used
+or checked. AI accounts use their own provider
 records, including the account check at onboarding.
 
 The **Allow access** action reads the legacy items in sequence on a dedicated
