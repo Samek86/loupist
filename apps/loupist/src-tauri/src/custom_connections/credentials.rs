@@ -140,21 +140,53 @@ fn store_remove(environment: &str, id: &str) -> Result<(), ConnectionError> {
 
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    target_os = "linux"
+))]
+fn store_load(environment: &str, id: &str) -> Result<Option<Secrets>, ConnectionError> {
+    match crate::linux_secret::read(SERVICE, &format!("{environment}:{id}"))
+        .map_err(|_| ConnectionError::CredentialStore)?
+    {
+        None => Ok(None),
+        Some(encoded) => serde_json::from_str(&encoded)
+            .map(Some)
+            .map_err(|_| ConnectionError::CredentialStore),
+    }
+}
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    target_os = "linux"
+))]
+fn store_save(environment: &str, id: &str, secrets: &Secrets) -> Result<(), ConnectionError> {
+    let encoded = serde_json::to_string(secrets).map_err(|_| ConnectionError::CredentialStore)?;
+    crate::linux_secret::write(SERVICE, &format!("{environment}:{id}"), &encoded)
+        .map_err(|_| ConnectionError::CredentialStore)
+}
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    target_os = "linux"
+))]
+fn store_remove(environment: &str, id: &str) -> Result<(), ConnectionError> {
+    crate::linux_secret::delete(SERVICE, &format!("{environment}:{id}"))
+        .map_err(|_| ConnectionError::CredentialStore)
+}
+
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn store_load(_: &str, _: &str) -> Result<Option<Secrets>, ConnectionError> {
     Err(ConnectionError::CredentialStore)
 }
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn store_save(_: &str, _: &str, _: &Secrets) -> Result<(), ConnectionError> {
     Err(ConnectionError::CredentialStore)
 }
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn store_remove(_: &str, _: &str) -> Result<(), ConnectionError> {
     Err(ConnectionError::CredentialStore)

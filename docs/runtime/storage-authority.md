@@ -74,7 +74,7 @@ workspace instruction files still follow the [workspace contract](chat-turns.md#
 | `<workspace>/.loupist/packs/` | Files of each [shared pack](../knowledge/sharing.md#sharing) added, by import and version |
 | Global `catalog.sqlite3` | Folder registrations, environment identity, model-provider status, the shared asset catalog (`assets`), each Loupist's follows (`asset_follows`) and other shared host state |
 | Private Chat runtime | Disposable Pi session cache, output spill files and process leases |
-| Native credential store | Environment-scoped release connector secrets and the GitHub sharing token; debug builds keep both in process memory |
+| Native credential store | Environment-scoped release connector secrets and the GitHub sharing token. macOS uses Keychain and Windows uses Credential Manager. Linux release builds use the desktop Secret Service, or an AES-256-GCM file under `$XDG_DATA_HOME/loupist/secret-store` when that service does not answer. Debug builds keep both in process memory |
 
 The catalog owns asset identity (ID, name, reference) for every Loupist and,
 keyed by Loupist ID, which assets each Loupist follows and since when. A Loupist

@@ -24,6 +24,11 @@ mod finance_data;
 mod fs;
 mod keychain_operation;
 mod knowledge;
+#[cfg(all(
+    target_os = "linux",
+    any(test, not(any(debug_assertions, feature = "webdriver")))
+))]
+mod linux_secret;
 mod local_time;
 mod market_calendar;
 mod marketplace;

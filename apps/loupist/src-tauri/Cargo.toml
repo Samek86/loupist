@@ -101,6 +101,11 @@ tauri-plugin-updater = "=2.14.1"
 zbus = "=5.18.0"
 
 [target.'cfg(target_os = "linux")'.dependencies]
+aes-gcm = "=0.10.3"
+getrandom = "0.2.17"
+# Secret Service via libdbus (pulled in by the GTK dev packages). An encrypted
+# file under XDG is the fallback when the service does not answer.
+keyring = { version = "=3.6.3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
 webkit2gtk = "=2.0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]

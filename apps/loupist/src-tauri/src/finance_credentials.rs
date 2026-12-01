@@ -686,7 +686,45 @@ fn delete_blob(environment_id: &str, entry_id: &str) -> Result<(), FinanceCreden
 
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    target_os = "linux"
+))]
+fn read_blob(
+    environment_id: &str,
+    entry_id: &str,
+) -> Result<Option<String>, FinanceCredentialError> {
+    crate::linux_secret::read(NATIVE_SERVICE, &native_account(environment_id, entry_id))
+        .map_err(|_| FinanceCredentialError::Store)
+}
+
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    target_os = "linux"
+))]
+fn write_blob(
+    environment_id: &str,
+    entry_id: &str,
+    value: &str,
+) -> Result<(), FinanceCredentialError> {
+    crate::linux_secret::write(
+        NATIVE_SERVICE,
+        &native_account(environment_id, entry_id),
+        value,
+    )
+    .map_err(|_| FinanceCredentialError::Store)
+}
+
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    target_os = "linux"
+))]
+fn delete_blob(environment_id: &str, entry_id: &str) -> Result<(), FinanceCredentialError> {
+    crate::linux_secret::delete(NATIVE_SERVICE, &native_account(environment_id, entry_id))
+        .map_err(|_| FinanceCredentialError::Store)
+}
+
+#[cfg(all(
+    not(any(debug_assertions, test, feature = "webdriver")),
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn read_blob(
     environment_id: &str,
@@ -698,7 +736,7 @@ fn read_blob(
 
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn write_blob(
     environment_id: &str,
@@ -711,7 +749,7 @@ fn write_blob(
 
 #[cfg(all(
     not(any(debug_assertions, test, feature = "webdriver")),
-    not(any(target_os = "macos", windows))
+    not(any(target_os = "macos", windows, target_os = "linux"))
 ))]
 fn delete_blob(environment_id: &str, _entry_id: &str) -> Result<(), FinanceCredentialError> {
     validate_revision(environment_id)?;

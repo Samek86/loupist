@@ -819,7 +819,8 @@ async fn rpc_write_times_out_when_the_child_stops_reading() {
 
 #[cfg(any(
     all(target_os = "macos", target_arch = "aarch64"),
-    all(target_os = "windows", target_arch = "x86_64")
+    all(target_os = "windows", target_arch = "x86_64"),
+    all(target_os = "linux", target_arch = "x86_64")
 ))]
 #[test]
 fn launch_validation_rejects_unpinned_runtime_metadata() {
